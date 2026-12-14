@@ -262,10 +262,13 @@ interface ValidationOptions {
 | Polkadot | Polkadot Mainnet addresses (SS58 format starting with `1`)                         | `131MmXTN7xzy6wcb9di1JgChVoGjBfXMpphcGkGT6btu5YTo`                   |
 | Litecoin | Litecoin addresses (Legacy `L...`, P2SH `M...`/`3...`, Bech32 `ltc1...`)           | `ltc1qg42tkwuuxefutzxezdkdel39gfstuap288mfea`                        |
 | Dogecoin | Dogecoin addresses (Legacy `D...`, Multisig `A...`/`9...`)                         | `DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L`                                 |
+| Mazacoin | MazaCoin addresses (P2PKH `M...`, P2SH `4...`/`5...`, Bech32 `maza1...`)          | `maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pju`                       |
 | Sui      | Sui addresses (Hex `0x...`, approx 66 chars)                                       | `0x1a052c15a0c3241b1842b1096053f0b2a8d3ccdd5a747926b471e956bc1b38f8` |
 | Aptos    | Aptos addresses (Hex `0x...`, approx 66 chars)                                     | `0x83e24403164007f3544d03e92e5e1e76b1f236e7a63d91f24d9c4912e75e927c` |
 | TON      | TON user friendly addresses (`E...`/`U...`/`k...`/`0...`, 48 chars in standard or URL safe base64) and raw addresses (`0:...`, `-1:...`) | `EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N`                   |
 | XRP      | XRP classic addresses (`r...`, 25-35 chars) and X-addresses (`X...`/`T...`, 47 chars) | `rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh`                                 |
+
+MazaCoin P2PKH addresses use version byte 50, the same as Litecoin P2SH, so the two formats are identical and cannot be told apart from the address alone. Litecoin is checked first, so when both chains are allowed such an address is reported as `WalletType.LITECOIN`. Pass `chains: [WalletType.MAZACOIN]` to validate an address as MazaCoin.
 
 Sui and Aptos addresses share the same `0x` plus 64 hex character format, so the format alone cannot tell them apart. When both chains are allowed, a matching address is reported as `WalletType.SUI`. Pass `chains: [WalletType.APTOS]` to validate an address as Aptos.
 

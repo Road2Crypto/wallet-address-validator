@@ -10,6 +10,7 @@ import { isValidCardano } from "../validators/cardano";
 import { isValidPolkadot } from "../validators/polkadot";
 import { isValidLitecoin } from "../validators/litecoin";
 import { isValidDogecoin } from "../validators/dogecoin";
+import { isValidMazacoin } from "../validators/mazacoin";
 import { testSui } from "../validators/sui";
 import { testAptos } from "../validators/aptos";
 import { isValidTon } from "../validators/ton";
@@ -58,6 +59,10 @@ export const getWalletAddressType = (address: string, chains?: WalletType[], evm
 
     if (isChainAllowed(WalletType.DOGECOIN) && isValidDogecoin(address)) {
         return WalletType.DOGECOIN
+    }
+
+    if (isChainAllowed(WalletType.MAZACOIN) && isValidMazacoin(address)) {
+        return WalletType.MAZACOIN
     }
 
     if (isChainAllowed(WalletType.SUI) && testSui().test(address)) {
