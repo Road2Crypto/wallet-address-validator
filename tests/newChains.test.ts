@@ -2,6 +2,7 @@ import { isWalletValid } from '../src';
 import { WalletType } from '../src/types/wallet';
 import { testLitecoin } from '../src/validators/litecoin';
 import { testDogecoin } from '../src/validators/dogecoin';
+import { testMazacoin } from '../src/validators/mazacoin';
 import { testSui } from '../src/validators/sui';
 import { testAptos } from '../src/validators/aptos';
 import { testTon } from '../src/validators/ton';
@@ -171,6 +172,73 @@ describe('New Chains Validation', () => {
             invalidAddresses.forEach(addr => {
                 expect(testTon().test(addr)).toBe(true);
                 expect(isWalletValid(addr, { chains: [WalletType.TON] }).valid).toBe(false);
+            });
+        });
+    });
+
+    describe('Mazacoin', () => {
+        const validAddresses = [
+            'MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3LS', // P2PKH taken from a MazaCoin mainnet block
+            'MJTJxU9XG5SpK4wySnjeWDRkWEKLabbkLD', // P2PKH
+            '4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM', // P2SH
+            '51vzfs5ZaUxSMKreLZrPzroop2qcnSjYhy', // P2SH that starts with 5
+            'MCreateBeeMainXXXXXXXXXXXXXXVQWqkH', // P2PKH from MazaCoin chainparams
+            '4xscpVDbThrWVk4GD177JqniTvZ8RPa6qo', // P2SH community fund address from MazaCoin chainparams
+            'maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pju', // Bech32 P2WPKH
+            'MAZA1Q33DNEU5C3YCW9CGLVFSH9FAKV6W6SUUAKA8PJU', // Bech32 fully uppercase
+            'maza1qmdjw0g6fxxdkkdhzt0tkltszcyy2mp6dml3lctgvjmmxf9pv9q6sjrht22', // Bech32 P2WSH
+        ];
+        it('should validate valid Mazacoin addresses', () => {
+            validAddresses.forEach(addr => {
+                expect(testMazacoin().test(addr)).toBe(true);
+                const result = isWalletValid(addr, { chains: [WalletType.MAZACOIN] });
+                expect(result.valid).toBe(true);
+                expect(result.type).toBe(WalletType.MAZACOIN);
+            });
+        });
+
+        it('should reject Mazacoin addresses with a wrong checksum', () => {
+            const invalidAddresses = [
+                'MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3L4', // Last character mistyped
+                '4gWasxcKk3avCgnkNDZDy4MvnPpogpNRg4', // Last character mistyped
+                'maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pjv', // Last character mistyped
+            ];
+            invalidAddresses.forEach(addr => {
+                expect(testMazacoin().test(addr)).toBe(true);
+                expect(isWalletValid(addr, { chains: [WalletType.MAZACOIN] }).valid).toBe(false);
+            });
+        });
+
+        it('should stay disabled unless Mazacoin is listed in chains', () => {
+            expect(isWalletValid('4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM').valid).toBe(false);
+            expect(isWalletValid('51vzfs5ZaUxSMKreLZrPzroop2qcnSjYhy').valid).toBe(false);
+            expect(isWalletValid('maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pju').valid).toBe(false);
+            expect(isWalletValid('4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM', { chains: [WalletType.BITCOIN] }).valid).toBe(false);
+            expect(isWalletValid('MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3LS')).toEqual({ valid: true, type: WalletType.LITECOIN });
+            expect(isWalletValid('MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3LS', { chains: [WalletType.LITECOIN, WalletType.MAZACOIN] })).toEqual({ valid: true, type: WalletType.LITECOIN });
+        });
+
+        it('should reject bech32m addresses because MazaCoin only uses BIP 173 bech32', () => {
+            const bech32mAddresses = [
+                'maza1pqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0suefg5f', // Version 1 with a bech32m checksum
+                'maza1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0srjedfh', // Version 0 with a bech32m checksum
+            ];
+            bech32mAddresses.forEach(addr => {
+                expect(testMazacoin().test(addr)).toBe(true);
+                expect(isWalletValid(addr, { chains: [WalletType.MAZACOIN] }).valid).toBe(false);
+            });
+        });
+
+        it('should reject addresses of other chains', () => {
+            const invalidAddresses = [
+                '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', // Bitcoin P2PKH
+                '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy', // Bitcoin P2SH
+                'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4', // Bitcoin Bech32
+                'LM2WMpR1Rp6j3Sa59cMXMs1SPzj9eXpGc1', // Litecoin legacy
+                'ltc1qg42tkwuuxefutzxezdkdel39gfstuap288mfea', // Litecoin Bech32
+            ];
+            invalidAddresses.forEach(addr => {
+                expect(isWalletValid(addr, { chains: [WalletType.MAZACOIN] }).valid).toBe(false);
             });
         });
     });

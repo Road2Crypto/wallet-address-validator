@@ -10,15 +10,19 @@ import { isValidCardano } from "../validators/cardano";
 import { isValidPolkadot } from "../validators/polkadot";
 import { isValidLitecoin } from "../validators/litecoin";
 import { isValidDogecoin } from "../validators/dogecoin";
+import { isValidMazacoin } from "../validators/mazacoin";
 import { testSui } from "../validators/sui";
 import { testAptos } from "../validators/aptos";
 import { isValidTon } from "../validators/ton";
 import { isValidXrp } from "../validators/xrp";
 
+// Chains that only match when listed in chains, so colliding or niche chains never change default validation.
+const OPT_IN_CHAINS: ReadonlySet<WalletType> = new Set([WalletType.MAZACOIN]);
+
 // Detects the wallet type using the allowed chains and optional EVM chain context.
 export const getWalletAddressType = (address: string, chains?: WalletType[], evmChainId?: number): WalletType | null => {
     // Helper to check if a chain is allowed
-    const isChainAllowed = (chain: WalletType) => !chains || chains.includes(chain);
+    const isChainAllowed = (chain: WalletType) => (chains ? chains.includes(chain) : !OPT_IN_CHAINS.has(chain));
 
     // Validate Bitcoin address first
     if (isChainAllowed(WalletType.BITCOIN) && isValidBitcoin(address)) {
@@ -58,6 +62,10 @@ export const getWalletAddressType = (address: string, chains?: WalletType[], evm
 
     if (isChainAllowed(WalletType.DOGECOIN) && isValidDogecoin(address)) {
         return WalletType.DOGECOIN
+    }
+
+    if (isChainAllowed(WalletType.MAZACOIN) && isValidMazacoin(address)) {
+        return WalletType.MAZACOIN
     }
 
     if (isChainAllowed(WalletType.SUI) && testSui().test(address)) {
