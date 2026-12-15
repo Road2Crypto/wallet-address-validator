@@ -177,7 +177,7 @@ Validates a cryptocurrency wallet address.
 
 - `address` (string): The cryptocurrency wallet address to validate.
 - `options` (optional): Configuration object.
-  - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types.
+  - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types. Chains disabled by default, such as MazaCoin, only validate when included here.
   - `evmChainId` (number): Optional positive safe integer containing the EIP-155 network identifier used for EVM checksum validation.
 
 #### `isAddress(address: string, options?: ValidationOptions): boolean`
@@ -188,7 +188,7 @@ Checks if a cryptocurrency wallet address is valid. Returns `true` if valid, `fa
 
 - `address` (string): The cryptocurrency wallet address to validate.
 - `options` (optional): Configuration object.
-  - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types.
+  - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types. Chains disabled by default, such as MazaCoin, only validate when included here.
   - `evmChainId` (number): Optional positive safe integer containing the EIP-155 network identifier used for EVM checksum validation.
 
 **Returns:**
@@ -268,7 +268,7 @@ interface ValidationOptions {
 | TON      | TON user friendly addresses (`E...`/`U...`/`k...`/`0...`, 48 chars in standard or URL safe base64) and raw addresses (`0:...`, `-1:...`) | `EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N`                   |
 | XRP      | XRP classic addresses (`r...`, 25-35 chars) and X-addresses (`X...`/`T...`, 47 chars) | `rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh`                                 |
 
-MazaCoin P2PKH addresses use version byte 50, the same as Litecoin P2SH, so the two formats are identical and cannot be told apart from the address alone. Litecoin is checked first, so when both chains are allowed such an address is reported as `WalletType.LITECOIN`. Pass `chains: [WalletType.MAZACOIN]` to validate an address as MazaCoin.
+MazaCoin is disabled by default and only validates when listed in `chains`. Its P2PKH addresses use version byte 50, the same as Litecoin P2SH, so the two formats are identical and cannot be told apart from the address alone. Pass `chains: [WalletType.MAZACOIN]` to validate MazaCoin addresses. When Litecoin and MazaCoin are both listed, such an address is reported as `WalletType.LITECOIN` because Litecoin is checked first.
 
 Sui and Aptos addresses share the same `0x` plus 64 hex character format, so the format alone cannot tell them apart. When both chains are allowed, a matching address is reported as `WalletType.SUI`. Pass `chains: [WalletType.APTOS]` to validate an address as Aptos.
 

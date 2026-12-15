@@ -182,6 +182,8 @@ describe('New Chains Validation', () => {
             'MJTJxU9XG5SpK4wySnjeWDRkWEKLabbkLD', // P2PKH
             '4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM', // P2SH
             '51vzfs5ZaUxSMKreLZrPzroop2qcnSjYhy', // P2SH that starts with 5
+            'MCreateBeeMainXXXXXXXXXXXXXXVQWqkH', // P2PKH from MazaCoin chainparams
+            '4xscpVDbThrWVk4GD177JqniTvZ8RPa6qo', // P2SH community fund address from MazaCoin chainparams
             'maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pju', // Bech32 P2WPKH
             'MAZA1Q33DNEU5C3YCW9CGLVFSH9FAKV6W6SUUAKA8PJU', // Bech32 fully uppercase
             'maza1qmdjw0g6fxxdkkdhzt0tkltszcyy2mp6dml3lctgvjmmxf9pv9q6sjrht22', // Bech32 P2WSH
@@ -202,6 +204,26 @@ describe('New Chains Validation', () => {
                 'maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pjv', // Last character mistyped
             ];
             invalidAddresses.forEach(addr => {
+                expect(testMazacoin().test(addr)).toBe(true);
+                expect(isWalletValid(addr, { chains: [WalletType.MAZACOIN] }).valid).toBe(false);
+            });
+        });
+
+        it('should stay disabled unless Mazacoin is listed in chains', () => {
+            expect(isWalletValid('4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM').valid).toBe(false);
+            expect(isWalletValid('51vzfs5ZaUxSMKreLZrPzroop2qcnSjYhy').valid).toBe(false);
+            expect(isWalletValid('maza1q33dneu5c3ycw9cglvfsh9fakv6w6suuaka8pju').valid).toBe(false);
+            expect(isWalletValid('4gWasxcKk3avCgnkNDZDy4MvnPpogpNRgM', { chains: [WalletType.BITCOIN] }).valid).toBe(false);
+            expect(isWalletValid('MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3LS')).toEqual({ valid: true, type: WalletType.LITECOIN });
+            expect(isWalletValid('MD7N5bMQxxZ37KLJ2Xte1nKZBZeoiae3LS', { chains: [WalletType.LITECOIN, WalletType.MAZACOIN] })).toEqual({ valid: true, type: WalletType.LITECOIN });
+        });
+
+        it('should reject bech32m addresses because MazaCoin only uses BIP 173 bech32', () => {
+            const bech32mAddresses = [
+                'maza1pqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0suefg5f', // Version 1 with a bech32m checksum
+                'maza1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0srjedfh', // Version 0 with a bech32m checksum
+            ];
+            bech32mAddresses.forEach(addr => {
                 expect(testMazacoin().test(addr)).toBe(true);
                 expect(isWalletValid(addr, { chains: [WalletType.MAZACOIN] }).valid).toBe(false);
             });

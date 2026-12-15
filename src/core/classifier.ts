@@ -16,10 +16,13 @@ import { testAptos } from "../validators/aptos";
 import { isValidTon } from "../validators/ton";
 import { isValidXrp } from "../validators/xrp";
 
+// Chains that only match when listed in chains, so colliding or niche chains never change default validation.
+const OPT_IN_CHAINS: ReadonlySet<WalletType> = new Set([WalletType.MAZACOIN]);
+
 // Detects the wallet type using the allowed chains and optional EVM chain context.
 export const getWalletAddressType = (address: string, chains?: WalletType[], evmChainId?: number): WalletType | null => {
     // Helper to check if a chain is allowed
-    const isChainAllowed = (chain: WalletType) => !chains || chains.includes(chain);
+    const isChainAllowed = (chain: WalletType) => (chains ? chains.includes(chain) : !OPT_IN_CHAINS.has(chain));
 
     // Validate Bitcoin address first
     if (isChainAllowed(WalletType.BITCOIN) && isValidBitcoin(address)) {
