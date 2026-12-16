@@ -20,6 +20,16 @@ describe('Triangles mainnet', () => {
         expect(isAddress(p2sh, { chains: [WalletType.TRON] })).toBe(false);
     });
 
+    it('identifies a Triangles P2SH address when TRON is also enabled', () => {
+        expect(isWalletValid(p2sh, { chains: [WalletType.TRON, WalletType.TRIANGLES] })).toEqual({ valid: true, type: WalletType.TRIANGLES });
+    });
+
+    it('rejects addresses with valid checksums but unsupported version bytes', () => {
+        // Versions 0x42 and 0x1d keep the T and C prefixes for the same payload used above.
+        expect(isAddress('TZJqCCFeCFdJJaGGgNhTbhcLdyjmqUrgFq', options)).toBe(false);
+        expect(isAddress('CfoWmBDyvaUt3Y74mrNff4YEMKCsWCLa1e', options)).toBe(false);
+    });
+
     it('rejects checksum errors, invalid characters, wrong length and other formats', () => {
         for (const address of [
             p2pkh.slice(0, -1) + 'n',
