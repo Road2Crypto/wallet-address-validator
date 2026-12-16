@@ -10,6 +10,7 @@ export enum WalletType {
     LITECOIN = 'litecoin',
     DOGECOIN = 'dogecoin',
     MAZACOIN = 'mazacoin',
+    TRIANGLES = 'triangles',
     SUI = 'sui',
     APTOS = 'aptos',
     TON = 'ton',
