@@ -180,6 +180,12 @@ Validates a cryptocurrency wallet address.
   - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types. Chains disabled by default, such as MazaCoin and Triangles, only validate when included here.
   - `evmChainId` (number): Optional positive safe integer containing the EIP-155 network identifier used for EVM checksum validation.
 
+**Returns:**
+
+- `WalletValidationResponse`: An object containing validation results:
+  - When valid: `{ valid: true, type: WalletType }`
+  - When invalid: `{ valid: false, error: { statusCode: number, message: ValidationErrorMessage } }`
+
 #### `isAddress(address: string, options?: ValidationOptions): boolean`
 
 Checks if a cryptocurrency wallet address is valid. Returns `true` if valid, `false` otherwise.
@@ -193,9 +199,7 @@ Checks if a cryptocurrency wallet address is valid. Returns `true` if valid, `fa
 
 **Returns:**
 
-- `WalletValidationResponse`: An object containing validation results:
-  - When valid: `{ valid: true, type: WalletType }`
-  - When invalid: `{ valid: false, error: { statusCode: number, message: ValidationErrorMessage } }`
+- `boolean`: `true` if the address is valid for the supplied options, otherwise `false`.
 
 ### Types
 
@@ -268,10 +272,13 @@ interface ValidationOptions {
 | Aptos    | Aptos addresses (Hex `0x...`, approx 66 chars)                                     | `0x83e24403164007f3544d03e92e5e1e76b1f236e7a63d91f24d9c4912e75e927c` |
 | TON      | TON user friendly addresses (`E...`/`U...`/`k...`/`0...`, 48 chars in standard or URL safe base64) and raw addresses (`0:...`, `-1:...`) | `EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N`                   |
 | XRP      | XRP classic addresses (`r...`, 25-35 chars) and X-addresses (`X...`/`T...`, 47 chars) | `rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh`                                 |
+| Nano     | Nano (XNO) accounts `nano_...` and legacy `xrb_...`, BLAKE2b checksum              | `nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3`  |
 
 MazaCoin is disabled by default and only validates when listed in `chains`. Its P2PKH addresses use version byte 50, the same as Litecoin P2SH, so the two formats are identical and cannot be told apart from the address alone. Pass `chains: [WalletType.MAZACOIN]` to validate MazaCoin addresses. When Litecoin and MazaCoin are both listed, such an address is reported as `WalletType.LITECOIN` because Litecoin is checked first.
 
 Triangles is opt-in. Pass `chains: [WalletType.TRIANGLES]` to validate a TRI address. TRI P2PKH and TRON Base58Check addresses share version byte `0x41`, so an address alone cannot identify the intended network. TRON takes priority when both are enabled.
+
+Nano is enabled by default: its `nano_`/`xrb_` prefix and base32 alphabet do not overlap any other supported format, so `isAddress(address)` and `isWalletValid(address)` recognize it without options. An explicit `chains` filter applies as usual; include `WalletType.NANO` in it to keep Nano enabled. Both the `nano_` prefix and the older `xrb_` prefix are accepted for the same account; addresses are lowercase, and the last 8 characters must match the BLAKE2b checksum of the public key.
 
 Sui and Aptos addresses share the same `0x` plus 64 hex character format, so the format alone cannot tell them apart. When both chains are allowed, a matching address is reported as `WalletType.SUI`. Pass `chains: [WalletType.APTOS]` to validate an address as Aptos.
 

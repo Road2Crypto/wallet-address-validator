@@ -15,4 +15,5 @@ export enum WalletType {
     APTOS = 'aptos',
     TON = 'ton',
     XRP = 'xrp',
+    NANO = 'nano',
 }
