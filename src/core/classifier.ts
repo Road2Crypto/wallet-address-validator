@@ -16,9 +16,10 @@ import { testSui } from "../validators/sui";
 import { testAptos } from "../validators/aptos";
 import { isValidTon } from "../validators/ton";
 import { isValidXrp } from "../validators/xrp";
+import { isValidNano } from "../validators/nano";
 
 // Chains that only match when listed in chains, so colliding or niche chains never change default validation.
-const OPT_IN_CHAINS: ReadonlySet<WalletType> = new Set([WalletType.MAZACOIN, WalletType.TRIANGLES]);
+const OPT_IN_CHAINS: ReadonlySet<WalletType> = new Set([WalletType.MAZACOIN, WalletType.TRIANGLES, WalletType.NANO]);
 
 // Detects the wallet type using the allowed chains and optional EVM chain context.
 export const getWalletAddressType = (address: string, chains?: WalletType[], evmChainId?: number): WalletType | null => {
@@ -87,6 +88,10 @@ export const getWalletAddressType = (address: string, chains?: WalletType[], evm
 
     if (isChainAllowed(WalletType.XRP) && isValidXrp(address)) {
         return WalletType.XRP
+    }
+
+    if (isChainAllowed(WalletType.NANO) && isValidNano(address)) {
+        return WalletType.NANO
     }
 
     return null
