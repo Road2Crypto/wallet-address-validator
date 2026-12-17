@@ -9,20 +9,23 @@ describe('Nano', () => {
     const sequential = 'nano_11131a3ia3a81w61k4id3i8iw5ri46b3871o4rdji8at5eg3t9izij86w3hz';
     const maxKey = 'nano_3zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzc3yoon41';
 
-    it('accepts nano_ and legacy xrb_ accounts when explicitly enabled', () => {
+    it('accepts nano_ and legacy xrb_ accounts by default and when listed in chains', () => {
         for (const address of [genesis, burn, sequential, maxKey, 'xrb_' + genesis.slice(5)]) {
+            expect(isWalletValid(address)).toEqual({ valid: true, type: WalletType.NANO });
+            expect(isAddress(address)).toBe(true);
             expect(isWalletValid(address, options)).toEqual({ valid: true, type: WalletType.NANO });
             expect(isAddress(address, options)).toBe(true);
         }
     });
 
-    it('is opt-in, so default validation is unchanged', () => {
-        expect(isAddress(genesis)).toBe(false);
+    it('respects explicit chains filters', () => {
         expect(isAddress(genesis, { chains: [WalletType.BITCOIN, WalletType.XRP] })).toBe(false);
+        expect(isWalletValid(genesis, { chains: [WalletType.BITCOIN] }).valid).toBe(false);
         expect(isWalletValid(genesis, { chains: [WalletType.BITCOIN, WalletType.NANO] }).type).toBe(WalletType.NANO);
     });
 
     it('trims surrounding whitespace like the other chains', () => {
+        expect(isAddress(`  ${genesis}\n`)).toBe(true);
         expect(isAddress(`  ${genesis}\n`, options)).toBe(true);
     });
 
@@ -54,6 +57,7 @@ describe('Nano', () => {
             'nano_',
         ]) {
             expect(isAddress(address, options)).toBe(false);
+            expect(isWalletValid(address).type).not.toBe(WalletType.NANO);
         }
     });
 
@@ -64,6 +68,7 @@ describe('Nano', () => {
             'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh',
         ]) {
             expect(isAddress(address, options)).toBe(false);
+            expect(isWalletValid(address).type).not.toBe(WalletType.NANO);
         }
     });
 });
