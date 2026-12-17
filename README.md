@@ -180,6 +180,12 @@ Validates a cryptocurrency wallet address.
   - `chains` (WalletType[]): Array of allowed wallet types to validate against. If provided, the address must match one of the specified types. Chains disabled by default, such as MazaCoin and Triangles, only validate when included here.
   - `evmChainId` (number): Optional positive safe integer containing the EIP-155 network identifier used for EVM checksum validation.
 
+**Returns:**
+
+- `WalletValidationResponse`: An object containing validation results:
+  - When valid: `{ valid: true, type: WalletType }`
+  - When invalid: `{ valid: false, error: { statusCode: number, message: ValidationErrorMessage } }`
+
 #### `isAddress(address: string, options?: ValidationOptions): boolean`
 
 Checks if a cryptocurrency wallet address is valid. Returns `true` if valid, `false` otherwise.
@@ -193,9 +199,7 @@ Checks if a cryptocurrency wallet address is valid. Returns `true` if valid, `fa
 
 **Returns:**
 
-- `WalletValidationResponse`: An object containing validation results:
-  - When valid: `{ valid: true, type: WalletType }`
-  - When invalid: `{ valid: false, error: { statusCode: number, message: ValidationErrorMessage } }`
+- `boolean`: `true` if the address is valid for the supplied options, otherwise `false`.
 
 ### Types
 
